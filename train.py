@@ -37,7 +37,7 @@ def train_fold(fold, train_df, val_df, image_dir, config):
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config["epochs"])
     criterion = nn.BCEWithLogitsLoss()
 
-    best_auc = 0
+    best_auc = float("-inf")
 
     for epoch in range(config["epochs"]):
         model.train()
@@ -55,7 +55,7 @@ def train_fold(fold, train_df, val_df, image_dir, config):
         all_probs, all_labels = [], []
         with torch.no_grad():
             for images, labels in val_loader:
-                probs = torch.sigmoid(model(images.to(device))).cpu().squeeze()
+                probs = torch.sigmoid(model(images.to(device))).cpu().reshape(-1)
                 all_probs.extend(probs.numpy())
                 all_labels.extend(labels.numpy())
 

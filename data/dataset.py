@@ -1,3 +1,4 @@
+import torch
 import pandas as pd
 import numpy as np
 from PIL import Image
@@ -26,6 +27,3 @@ class ISICDataset(Dataset):
             label = torch.tensor(row["target"], dtype=torch.float32)
             return image, label
         return image
-
-
-import torch  # noqa: E402 — needed after class definition

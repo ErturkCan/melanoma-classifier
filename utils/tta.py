@@ -5,7 +5,7 @@ import torchvision.transforms.functional as TF
 def tta_predict(model, image_tensor: torch.Tensor, device) -> float:
     """
     Test-time augmentation: average predictions over 8 augmented views.
-    Gives a 2-3% AUC boost with no extra training cost.
+    Returns the mean predicted probability; any benefit needs measurement.
     """
     model.eval()
     augmented = [

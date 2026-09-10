@@ -7,11 +7,11 @@ from data.augmentations import get_val_transforms
 from utils.tta import tta_predict
 
 
-def predict(image_path: str, checkpoint: str, use_tta: bool = True) -> dict:
+def predict(image_path: str, checkpoint: str, use_tta: bool = True, model_name: str = "efficientnet_b3") -> dict:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = MelanomaClassifier()
-    model.load_state_dict(torch.load(checkpoint, map_location=device))
+    model = MelanomaClassifier(model_name, pretrained=False)
+    model.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True))
     model.to(device).eval()
 
     transforms = get_val_transforms()
@@ -32,8 +32,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--image",      required=True)
     parser.add_argument("--checkpoint", default="models/fold1_best.pth")
+    parser.add_argument("--model", default="efficientnet_b3", help="Architecture used to train the checkpoint")
     parser.add_argument("--no-tta",     action="store_true")
     args = parser.parse_args()
 
-    result = predict(args.image, args.checkpoint, use_tta=not args.no_tta)
+    result = predict(args.image, args.checkpoint, use_tta=not args.no_tta, model_name=args.model)
     print(f"Prediction: {result['prediction']}  (p={result['probability']:.4f})")
