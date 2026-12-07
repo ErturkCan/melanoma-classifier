@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+**/__pycache__
+runs/
+tests/
+scripts/
+data/images/
+data/isic_subset/
+data/*.csv
+models/*.pth
+*.onnx
+*.onnx.data
