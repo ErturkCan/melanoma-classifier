@@ -2,6 +2,8 @@
 
 A PyTorch pipeline for binary classification of dermoscopic images. It uses a `timm` backbone, a binary classification head, a weighted sampler and stratified cross-validation. There is also an eight-view test-time augmentation helper.
 
+The original research was a Java k-means analysis of melanoma images with Prof. M. Emre Celebi at the University of Central Arkansas (January–March 2024). This PyTorch pipeline is a later, separate experiment.
+
 ## Data and setup
 
 Use Python 3.10 or later. Images and checkpoints are not included.
