@@ -69,7 +69,7 @@ class PipelineTests(unittest.TestCase):
                     self.assertTrue(0 <= result["best_auc"] <= 1)
                 # Save a known local checkpoint even when AUC is zero.
                 torch.save(TinyClassifier().state_dict(), "models/tiny.pth")
-                with patch("predict.MelanomaClassifier", TinyClassifier):
+                with patch("models.classifier.MelanomaClassifier", TinyClassifier):
                     result = predict("0.jpg", "models/tiny.pth", model_name="tiny")
                     self.assertTrue(0 <= result["probability"] <= 1)
             finally:
