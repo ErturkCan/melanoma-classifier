@@ -36,6 +36,7 @@ Usage:
 
 import argparse
 import csv
+import io
 import json
 import sys
 import time
@@ -43,6 +44,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from PIL import Image
 
 API = "https://api.isic-archive.com/api/v2/images/search/"
 USER_AGENT = "melanoma-classifier-subset-download/1.0"
@@ -103,14 +106,29 @@ def to_row(record: dict, target: int, variant: str) -> dict:
     }
 
 
+def is_valid_image(data: bytes) -> bool:
+    """True if the bytes decode as an image. Pillow's verify() checks structure without a full decode."""
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            img.verify()
+        return True
+    except (OSError, SyntaxError, ValueError):
+        return False
+
+
 def download(row: dict, image_dir: Path) -> bool:
-    """Fetch one image atomically. Returns False if a complete copy already exists."""
+    """Fetch one image atomically. Returns False if a valid copy already exists.
+
+    The archive's reported file size can differ slightly from the bytes served (the
+    served JPEG carries a few extra kilobytes of metadata), so a download is accepted
+    when it decodes as an image rather than when the byte count matches.
+    """
     target = image_dir / f"{row['isic_id']}.jpg"
-    if target.is_file() and (not row["bytes"] or target.stat().st_size == row["bytes"]):
+    if target.is_file() and is_valid_image(target.read_bytes()):
         return False
     data = http_get(row["url"])
-    if row["bytes"] and len(data) != row["bytes"]:
-        raise OSError(f"{row['isic_id']}: expected {row['bytes']} bytes, got {len(data)}")
+    if not is_valid_image(data):
+        raise OSError(f"{row['isic_id']}: response is not a valid image ({len(data)} bytes)")
     partial = target.with_suffix(".jpg.part")
     partial.write_bytes(data)
     partial.replace(target)

@@ -30,16 +30,36 @@ def test_record_to_row(variant, url, size):
     assert row["url"].endswith(url) and row["bytes"] == size
 
 
-def test_existing_complete_file_is_not_downloaded_again(tmp_path, monkeypatch):
+def _jpeg_bytes() -> bytes:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), (200, 120, 90)).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+def test_existing_valid_file_is_not_downloaded_again(tmp_path, monkeypatch):
     row = dl.to_row(RECORD, 1, "full")
-    (tmp_path / "ISIC_0000001.jpg").write_bytes(b"12345")
+    (tmp_path / "ISIC_0000001.jpg").write_bytes(_jpeg_bytes())
     monkeypatch.setattr(dl, "http_get", lambda url: pytest.fail("should not fetch"))
     assert dl.download(row, tmp_path) is False
 
 
-def test_truncated_download_is_rejected(tmp_path, monkeypatch):
+def test_valid_image_with_different_size_is_accepted(tmp_path, monkeypatch):
+    # The archive's reported size and the served bytes can differ; a valid image is kept.
+    row = dl.to_row(RECORD, 1, "full")
+    data = _jpeg_bytes()
+    assert len(data) != row["bytes"]
+    monkeypatch.setattr(dl, "http_get", lambda url: data)
+    assert dl.download(row, tmp_path) is True
+    assert (tmp_path / "ISIC_0000001.jpg").read_bytes() == data
+
+
+def test_corrupt_download_is_rejected(tmp_path, monkeypatch):
     row = dl.to_row(RECORD, 1, "full")
     monkeypatch.setattr(dl, "http_get", lambda url: b"123")
-    with pytest.raises(OSError, match="expected 5 bytes"):
+    with pytest.raises(OSError, match="not a valid image"):
         dl.download(row, tmp_path)
     assert not any(tmp_path.iterdir())
