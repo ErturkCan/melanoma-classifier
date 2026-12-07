@@ -39,18 +39,40 @@ Out of scope: any clinical, consumer or screening use; use on clinical (non-derm
 
 ## Results
 
-Not yet reported. No model has been trained and evaluated for this card, and no score is claimed.
+One small run on a public ISIC 2020 subset, run `20261207T225434Z-efficientnet_b0-seed42`.
 
-To produce results on the public ISIC subset:
+- **Data:** 500 images from the ISIC Archive, 250 benign and 250 malignant, the first ones in API order. Licences CC-BY and CC-BY-NC.
+- **Setup:** `efficientnet_b0` with ImageNet weights from timm, 224 px, 5-fold stratified split at image level, 8 epochs per fold, batch 32, seed 42, Apple MPS. About 6 minutes per fold.
+- **Threshold:** 0.5 for sensitivity and specificity.
+
+| Fold | Best epoch | AUC | Sensitivity | Specificity |
+|---|---|---|---|---|
+| 1 | 8 | 0.958 | 0.86 | 0.90 |
+| 2 | 7 | 0.937 | 0.80 | 0.84 |
+| 3 | 5 | 0.931 | 0.90 | 0.82 |
+| 4 | 5 | 0.957 | 0.92 | 0.86 |
+| 5 | 7 | 0.948 | 0.94 | 0.80 |
+| **Mean** | | **0.946 ± 0.011** | **0.88** | **0.84** |
+
+Read these numbers with the caveats that apply to them:
+
+- **Balanced classes:** the subset is 50% malignant. In the full 2020 training set about 1.8% of images are malignant, so precision in real use would be far lower.
+- **Image-level split:** images of the same patient can land in both training and validation, which inflates scores.
+- **Selection on validation:** the best epoch is picked on the same fold it is scored on, so each fold score is optimistic.
+- **Size:** 100 validation images per fold is small; a few images change the numbers noticeably.
+
+This shows the training and evaluation code works end to end on real dermoscopic images. It is not a benchmark and says nothing about clinical use.
+
+To reproduce:
 
 ```bash
 pip install -r requirements.txt
-python scripts/download_isic_subset.py --dry-run
 python scripts/download_isic_subset.py --per-class 250
-python train.py --csv data/isic_subset/train.csv --image-dir data/isic_subset/images --folds 5 --epochs 30
+python train.py --csv data/isic_subset/train.csv --image-dir data/isic_subset/images \
+  --model efficientnet_b0 --image-size 224 --folds 5 --epochs 8 --batch-size 32 --device mps
 ```
 
-The run directory printed at the end contains `run.json` (summary, environment, data hash), `folds.csv` and `history.csv`. A subset of a few hundred images, chosen in API order rather than at random, only checks that the pipeline works; it is not a benchmark.
+The run directory contains `run.json` (summary, environment, data hash), `folds.csv` and `history.csv`. Results on other hardware or library versions can differ slightly.
 
 ## Limitations
 
