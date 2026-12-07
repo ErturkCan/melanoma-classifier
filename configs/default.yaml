@@ -1,0 +1,34 @@
+# Default training and inference settings.
+# Command-line flags override these values, for example:
+#   python train.py --config configs/default.yaml --epochs 10 --set train.lr=3e-4
+# Every run writes the resolved config to runs/<run_id>/config.yaml.
+
+seed: 42
+deterministic: true   # deterministic torch kernels, cudnn.benchmark off
+device: auto          # auto (cuda, then mps, then cpu), cuda, mps or cpu
+
+data:
+  csv: data/train.csv            # columns: image_name, target (0 or 1)
+  image_dir: data/images/train   # files named <image_name>.jpg
+  image_size: 224
+
+model:
+  name: efficientnet_b3   # any timm model name
+  pretrained: true        # ImageNet weights through timm; set false for offline runs
+  dropout: 0.3
+
+train:
+  folds: 5
+  epochs: 30
+  batch_size: 32
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  num_workers: 4
+
+inference:
+  threshold: 0.5   # default cut-off, not a calibrated clinical threshold
+  tta: true
+
+output:
+  checkpoint_dir: models
+  run_dir: runs

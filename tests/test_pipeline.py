@@ -14,6 +14,7 @@ from torch.utils.data import DataLoader
 from data.augmentations import get_train_transforms, get_val_transforms
 from predict import predict
 from train import train_fold
+from utils.config import load_config
 from utils.metrics import compute_metrics
 from utils.tta import tta_predict
 
@@ -59,10 +60,13 @@ class PipelineTests(unittest.TestCase):
                     if not kwargs.get("sampler"):
                         kwargs["batch_size"] = 1
                     return local_loader(dataset, **kwargs)
-                config = {"batch_size": 2, "model_name": "tiny", "lr": 0.001, "epochs": 1}
+                config = load_config(overrides={
+                    "train.batch_size": 2, "model.name": "tiny", "model.pretrained": False,
+                    "train.lr": 0.001, "train.epochs": 1, "device": "cpu",
+                })
                 with patch("train.MelanomaClassifier", TinyClassifier), patch("train.DataLoader", loader):
-                    score = train_fold(1, frame, frame, d, config)
-                    self.assertTrue(0 <= score <= 1)
+                    result = train_fold(1, frame, frame, d, config)
+                    self.assertTrue(0 <= result["best_auc"] <= 1)
                 # Save a known local checkpoint even when AUC is zero.
                 torch.save(TinyClassifier().state_dict(), "models/tiny.pth")
                 with patch("predict.MelanomaClassifier", TinyClassifier):
