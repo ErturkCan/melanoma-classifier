@@ -12,11 +12,10 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from data.augmentations import get_train_transforms, get_val_transforms
-from data.dataset import ISICDataset
+from predict import predict
+from train import train_fold
 from utils.metrics import compute_metrics
 from utils.tta import tta_predict
-from train import train_fold
-from predict import predict
 
 
 class TinyClassifier(nn.Module):
@@ -66,7 +65,7 @@ class PipelineTests(unittest.TestCase):
                     self.assertTrue(0 <= score <= 1)
                 # Save a known local checkpoint even when AUC is zero.
                 torch.save(TinyClassifier().state_dict(), "models/tiny.pth")
-                with patch("predict.MelanomaClassifier", TinyClassifier) as model:
+                with patch("predict.MelanomaClassifier", TinyClassifier):
                     result = predict("0.jpg", "models/tiny.pth", model_name="tiny")
                     self.assertTrue(0 <= result["probability"] <= 1)
             finally:

@@ -1,0 +1,8 @@
+-r requirements.txt
+# ONNX export and parity checks
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.32.0
+# Lint and tests
+pytest==9.2.0
+ruff==0.17.6

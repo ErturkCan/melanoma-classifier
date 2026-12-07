@@ -1,13 +1,17 @@
 import argparse
+
 import numpy as np
-from PIL import Image
 import torch
-from models.classifier import MelanomaClassifier
+from PIL import Image
+
 from data.augmentations import get_val_transforms
+from models.classifier import MelanomaClassifier
 from utils.tta import tta_predict
 
 
-def predict(image_path: str, checkpoint: str, use_tta: bool = True, model_name: str = "efficientnet_b3") -> dict:
+def predict(
+    image_path: str, checkpoint: str, use_tta: bool = True, model_name: str = "efficientnet_b3"
+) -> dict:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     model = MelanomaClassifier(model_name, pretrained=False)
@@ -32,7 +36,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--image",      required=True)
     parser.add_argument("--checkpoint", default="models/fold1_best.pth")
-    parser.add_argument("--model", default="efficientnet_b3", help="Architecture used to train the checkpoint")
+    parser.add_argument("--model", default="efficientnet_b3",
+                        help="Architecture used to train the checkpoint")
     parser.add_argument("--no-tta",     action="store_true")
     args = parser.parse_args()
 

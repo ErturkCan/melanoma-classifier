@@ -6,7 +6,7 @@ The original research was a Java k-means analysis of melanoma images with Prof. 
 
 ## Data and setup
 
-Use Python 3.10 or later. Images and checkpoints are not included.
+Use Python 3.11 or later. Images and checkpoints are not included.
 
 ```bash
 python -m venv .venv

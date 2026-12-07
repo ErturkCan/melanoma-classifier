@@ -1,15 +1,16 @@
 import argparse
 import json
+
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, WeightedRandomSampler
 from sklearn.model_selection import StratifiedKFold
+from torch.utils.data import DataLoader, WeightedRandomSampler
 
-from models.classifier import MelanomaClassifier
-from data.dataset import ISICDataset
 from data.augmentations import get_train_transforms, get_val_transforms
+from data.dataset import ISICDataset
+from models.classifier import MelanomaClassifier
 from utils.metrics import compute_metrics
 
 
