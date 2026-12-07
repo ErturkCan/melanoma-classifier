@@ -11,3 +11,4 @@ __pycache__/
 .DS_Store
 .pytest_cache/
 *.egg-info/
+data/isic_subset/
