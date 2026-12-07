@@ -1,5 +1,7 @@
 # Melanoma classification experiments
 
+[![ci](https://github.com/ErturkCan/melanoma-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/ErturkCan/melanoma-classifier/actions/workflows/ci.yml)
+
 A PyTorch pipeline for binary classification of dermoscopic images. It uses a `timm` backbone, a binary classification head, a weighted sampler and stratified cross-validation. There is also an eight-view test-time augmentation helper.
 
 The original research was a Java k-means analysis of melanoma images with Prof. M. Emre Celebi at the University of Central Arkansas (January–March 2024). This PyTorch pipeline is a later, separate experiment.
